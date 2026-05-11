@@ -2,8 +2,12 @@ from dotenv import load_dotenv
 from langchain.agents import initialize_agent, AgentType
 from langchain.tools import tool
 from langchain_openai import ChatOpenAI
+from tavily import TavilyClient
+import os
 
 load_dotenv()
+
+tavily=TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 
 def create_agent(tools, llm):
     return initialize_agent(tools, llm, agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION, verbose=True)
@@ -18,7 +22,9 @@ def search(query: str) -> str:
      
     """
     print(f"Searching for: {query}")
-    return "delhi's weather is 30 degree celsiuss"
+    response = tavily.search(query=query)
+    print(f"Search results: {response}")
+    return response
 
 llm = ChatOpenAI(model="gpt-4o-mini")
 tools = [search]
